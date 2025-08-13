@@ -1,103 +1,83 @@
-import Image from "next/image";
+"use client"; // Necesario en Next.js para usar hooks en componentes
 
-export default function Home() {
+import { useState, useEffect, useRef } from "react";
+
+// Componente de un cronómetro individual
+function Cronometro({ id, onRemove }) {
+  const [tiempo, setTiempo] = useState(0); // Guarda el tiempo en segundos
+  const [activo, setActivo] = useState(false); // Indica si el cronómetro está corriendo
+  const [velocidad, setVelocidad] = useState(1); // Velocidad de avance o retroceso
+  const intervaloRef = useRef(null); // Guarda el intervalo para poder detenerlo
+
+  // Efecto para manejar el avance del tiempo
+  useEffect(() => {
+    if (activo) {
+      intervaloRef.current = setInterval(() => {
+        setTiempo((t) => t + velocidad); // Suma o resta según velocidad
+      }, 1000); // Cada 1 segundo
+    }
+    // Limpia el intervalo al detener o desmontar
+    return () => clearInterval(intervaloRef.current);
+  }, [activo, velocidad]);
+
+  // Convierte segundos a formato mm:ss
+  const mostrarTiempo = (seg) => {
+    const m = String(Math.floor(seg / 60)).padStart(2, "0");
+    const s = String(Math.abs(seg % 60)).padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div style={{ border: "1px solid black", padding: "10px", margin: "10px" }}>
+      <h3>Cronómetro {id}</h3>
+      <p>{mostrarTiempo(tiempo)}</p>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      {/* Controles de botones cronometro */}
+      <div><button onClick={() => setActivo(false)}>Pausar</button></div>  {/* Pausa */}
+      <div><button onClick={() => setActivo(true)}>Reanudar</button></div> {/* Reanudar */}
+      <div>
+        <button onClick={() => setTiempo((t) => Math.max(t - 1500, 0))}>
+          Regresar 25 min
+        </button>
+      </div>
+      <div>
+        <button onClick={() => { setTiempo(0); setActivo(false); setVelocidad(1); }}>
+          Reiniciar
+        </button>
+      </div>
+      <div><button onClick={() => setActivo((a) => !a)}>Activar / Desactivar</button></div>
+      <div><button onClick={() => setVelocidad(2)}>Adelantar 2x</button></div>
+      <div>
+        <button onClick={() => { setVelocidad(-2); setActivo(true); }}>
+          Retroceder 2x
+        </button>
+      </div>
+      <div><button onClick={() => onRemove(id)}>Eliminar</button></div>
     </div>
   );
 }
+
+// Componente principal que maneja la lista de cronómetros
+export default function Home() {
+  const [cronometros, setCronometros] = useState([{ id: 1 }]); // Lista de cronómetros
+
+  const agregar = () => {
+    setCronometros([...cronometros, { id: cronometros.length + 1 }]);
+  };
+
+  const eliminar = (id) => {
+    setCronometros(cronometros.filter((c) => c.id !== id));
+  };
+
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>Cronómetros</h1>
+      <button onClick={agregar}>Agregar Cronómetro</button>
+
+      {cronometros.map((c) => (
+        <Cronometro key={c.id} id={c.id} onRemove={eliminar} />
+      ))}
+    </div>
+  );
+}
+
